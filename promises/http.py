@@ -16,6 +16,7 @@ from promises.admission import admit_promise, issue_voucher
 from promises.obligations import get_obligation, initialize_obligations
 from promises.queries import (financial_balances, get_application_result, get_payment_basis,
                               get_voucher_permit, initialize_applications, promise_result, session_status)
+from promises.reallocation import initialize_reallocations, process_reallocation
 from promises.reservations import apply_confirmed_posting, get_confirmed_posting, initialize_reservations
 from service import (JsonHandler, PeerUnavailable, RuleError, build_server, database, encode,
                      fields, identifier, request_json, route_id, transaction)
@@ -31,6 +32,7 @@ def initialize_allocation_store(db_path, fixture_path=None):
         initialize_obligations(db)
         initialize_reservations(db)
         initialize_applications(db)
+        initialize_reallocations(db)
         initialize_exceptions(db)
         initialize_statements(db)
         for project in fixture['projects']:
@@ -76,6 +78,12 @@ class AllocationRequestHandler(JsonHandler):
         if path == '/vouchers':
             fields(body, 'session', 'voucher_id', 'amount', 'funds')
             return 200, issue_voucher(db, **body)
+        if path == '/reallocation-corrections':
+            fields(body, 'correction_id', 'batch_id', 'delta', 'application_id')
+            return process_reallocation(
+                db, correction_id=body['correction_id'], batch_id=body['batch_id'],
+                delta=body['delta'], application_id=body['application_id'],
+                fetch_ledger=self._snapshot)
         if path == '/closings':
             fields(body, 'session', 'statement_id')
             result = sign_statement(db, **body, fetch_snapshot=self._snapshot)

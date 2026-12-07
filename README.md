@@ -42,6 +42,8 @@ python3 -B -m cashier.http serve --db RUN/cashier.sqlite3 --port 8102 --allocati
 python3 -B -m promises.http correct --db RUN/allocation.sqlite3 --batch-id top-a --correction-id check-a --delta -1
 ```
 
+财务发现一笔到账需调减、而同场一笔普通承诺的付款依据可能已被收款台取得时，改走联办接口 `POST /reallocation-corrections`（参数与返回见上表及 [REALLOCATION.md](REALLOCATION.md)）。它在同一事务里写入调减并替换该承诺的固定留款：未付承诺按专项位置原顺序在核定范围和全部既有实扣、其他承诺及未结券担保之下足额重分摊，任一专项不得透支；调减先成后原兑付请求号按新分摊首次实扣，无须撤单。若收款端已有该承诺的旧实扣原执，则分摊沿用原实扣并按其复核覆盖，覆盖不了返回 409，原到账与原兑付号均可继续使用。办理以更正号幂等登记终局：失答后同号同参重投续办或复领，改参返回 409；收款端账本暂时不可读时返回 202。原核回入口与新结单仍按实际分摊和真实首次序号计账，已签结单是固定快照，可原样复领；未参与换担保的业务仍走上述原规则。
+
 ## JSON 接口
 
 标识符为以英文字母或数字开头的 1–80 字符字符串，后续允许英文字母、数字、点、下划线和连字符。请求中 `funds` 是含一项或两项的集合，以数组表示。金额字段为正整数，最大值为 9223372036854775807，布尔值与小数无效。零分摊项不写入实扣。兑付请求号以及各自类型的到账批号、申请号、券号和结单号在服务库内唯一。
@@ -54,6 +56,7 @@ python3 -B -m promises.http correct --db RUN/allocation.sqlite3 --batch-id top-a
 | 配捐 | `GET /promises/{application_id}` | 读取承诺或已登记的申请裁决。 |
 | 配捐 | `GET /balances/{session}` | 读取有效到账、已核回实扣、担保、可用额、未付承诺和待核申请。 |
 | 配捐 | `POST /vouchers` | `session`, `voucher_id`, `amount`, `funds`。返回固定许可。 |
+| 配捐 | `POST /reallocation-corrections` | `correction_id`, `batch_id`, `delta`（负整数）, `application_id`（同场普通承诺）。调减到账批并把该未付承诺按原专项顺序在核定范围内重新足额分摊、与新担保同事务生效；已付承诺沿用原实扣分摊。返回 `correction_id`、`batch_id`、`delta`、`application_id`、`allocations`；收款端账本暂不可读返回 202 与更正号，同号同参重投续办或复领终局，改参或更正号已占用、跨场、无法足额覆盖返回 409，未知批/承诺返回 404，非法输入返回 400。详见 [REALLOCATION.md](REALLOCATION.md)。 |
 | 收款 | `POST /voucher-pickups` | `voucher_id`。从配捐端获取许可并保存到收款端。 |
 | 收款 | `POST /redemptions` | 公共字段为 `request_id`, `session`, `kind`, `source_id`。`kind` 为 `voucher` 时另传 `fund`，为 `promise` 时使用承诺申请号作为来源。 |
 | 两端 | `GET /receipts/{request_id}` | `paid` 原执含 `sequence` 和实际 `allocations`。未核实时可返回 `pending`。 |
