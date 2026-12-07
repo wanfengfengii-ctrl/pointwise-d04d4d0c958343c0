@@ -1,0 +1,17 @@
+[
+  {"id":"deposit-a","side":"allocation","path":"/deposits","body":{"session":"weekend","fund":"A","batch_id":"top-a","amount":3}},
+  {"id":"deposit-b","side":"allocation","path":"/deposits","body":{"session":"weekend","fund":"B","batch_id":"top-b","amount":3}},
+  {"id":"assess-a","side":"allocation","path":"/assessments","body":{"application_id":"dedicated-2","project_id":"dedicated","donation":2}},
+  {"id":"assess-shared","side":"allocation","path":"/assessments","body":{"application_id":"shared-3","project_id":"shared","donation":3}},
+  {"id":"voucher","side":"allocation","path":"/vouchers","body":{"session":"weekend","voucher_id":"voucher-2","amount":2,"funds":["A","B"]}},
+  {"id":"pickup","side":"cashier","path":"/voucher-pickups","body":{"voucher_id":"voucher-2"}},
+  {"id":"voucher-paid","side":"cashier","path":"/redemptions","body":{"request_id":"z-voucher","session":"weekend","kind":"voucher","source_id":"voucher-2","fund":"B"}},
+  {"id":"voucher-confirmed","side":"allocation","path":"/receipts/z-voucher"},
+  {"id":"promise-a","side":"allocation","path":"/promises","body":{"session":"weekend","application_id":"dedicated-2","amount":2,"funds":["A"]}},
+  {"id":"promise-shared","side":"allocation","path":"/promises","body":{"session":"weekend","application_id":"shared-3","amount":3,"funds":["A","B"]}},
+  {"id":"shared-paid","side":"cashier","path":"/redemptions","body":{"request_id":"a-shared","session":"weekend","kind":"promise","source_id":"shared-3"}},
+  {"id":"dedicated-paid","side":"cashier","path":"/redemptions","body":{"request_id":"b-dedicated","session":"weekend","kind":"promise","source_id":"dedicated-2"}},
+  {"id":"dedicated-confirmed","side":"allocation","path":"/receipts/b-dedicated"},
+  {"id":"closing","side":"allocation","path":"/closings","body":{"session":"weekend","statement_id":"weekend-book"}},
+  {"id":"history","side":"allocation","path":"/closings/weekend-book"}
+]

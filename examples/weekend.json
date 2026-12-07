@@ -1,0 +1,23 @@
+{
+  "accounts": [
+    {"session":"weekend","fund":"A","label":"甲专项","position":1},
+    {"session":"weekend","fund":"B","label":"乙专项","position":2}
+  ],
+  "deposits": [
+    {"session":"weekend","fund":"A","batch_id":"seed-a","amount":1},
+    {"session":"weekend","fund":"B","batch_id":"seed-b","amount":1}
+  ],
+  "projects": [
+    {"project_id":"mural","session":"weekend","label":"社区壁画"},
+    {"project_id":"shared","session":"weekend","label":"广场艺术课"},
+    {"project_id":"dedicated","session":"weekend","label":"青少年版画"},
+    {"project_id":"outside","session":"weekend","label":"场外展演"},
+    {"project_id":"unfunded","session":"weekend","label":"尚无对应专项的民乐课"}
+  ],
+  "terms": [
+    {"project_id":"mural","funds":["A","B"],"multiplier":2,"cap":8},
+    {"project_id":"shared","funds":["A","B"],"multiplier":1,"cap":12},
+    {"project_id":"dedicated","funds":["A"],"multiplier":1,"cap":12},
+    {"project_id":"unfunded","funds":["C"],"multiplier":1,"cap":12}
+  ]
+}
